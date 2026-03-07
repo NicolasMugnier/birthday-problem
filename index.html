@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Birthday Problem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3/dist/chartjs-plugin-annotation.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Hero -->
+    <header class="hero">
+        <div class="container">
+            <p class="hero-tag">Probability Theory</p>
+            <h1 class="hero-title">The Birthday Problem</h1>
+            <p class="hero-subtitle">How many people do you need in a room before two of them share the same birthday?</p>
+            <div class="hero-answer">
+                <div class="hero-number-wrap">
+                    <span class="hero-number">23</span>
+                </div>
+                <p class="hero-answer-text">people is enough for a <strong>50% chance</strong><br>of a shared birthday — not 183.</p>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- Intuition -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title">Why So Few?</h2>
+                <p class="section-text">
+                    The intuitive guess is around <strong>183</strong> — half of 365. But that answers the wrong question.
+                    We're not asking "does anyone share <em>my</em> birthday?" — we're asking "does <em>any pair</em>
+                    share a birthday?" The number of pairs grows much faster than the number of people.
+                </p>
+                <div class="callout">
+                    <div class="callout-item">
+                        <span class="callout-formula">n(n − 1) / 2</span>
+                        <span class="callout-label">pairs with n people</span>
+                    </div>
+                    <div class="callout-arrow">→</div>
+                    <div class="callout-item">
+                        <span class="callout-formula">253</span>
+                        <span class="callout-label">pairs with just 23 people</span>
+                    </div>
+                </div>
+                <p class="section-text">
+                    Where does <strong>n(n − 1) / 2</strong> come from? Each of the <em>n</em> people could pair with
+                    any of the other <em>n − 1</em> people, giving <em>n × (n − 1)</em> ordered combinations.
+                    But Alice→Bob and Bob→Alice are the same pair, so we divide by 2 to avoid counting each pair twice.
+                </p>
+                <p class="section-text">
+                    Each of those 253 pairs has a ~0.27% chance of sharing a birthday. 253 independent chances
+                    add up fast — which is why the total probability crosses 50% much sooner than intuition suggests.
+                </p>
+            </div>
+        </section>
+
+        <!-- Interactive Calculator -->
+        <section class="section section-alt">
+            <div class="container">
+                <h2 class="section-title">Interactive Calculator</h2>
+                <div class="calculator">
+                    <div class="slider-block">
+                        <div class="slider-header">
+                            <span class="slider-label">Number of people</span>
+                            <span class="slider-value" id="people-count">23</span>
+                        </div>
+                        <input type="range" id="people-slider" class="slider" min="1" max="100" value="23">
+                        <div class="slider-ticks">
+                            <span>1</span>
+                            <span>25</span>
+                            <span>50</span>
+                            <span>75</span>
+                            <span>100</span>
+                        </div>
+                    </div>
+                    <div class="result-block">
+                        <div class="result-main">
+                            <span class="result-number" id="probability-value">50.7%</span>
+                            <span class="result-description">probability of at least one shared birthday</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Possible pairs</span>
+                                <span class="detail-value mono" id="pairs-count">253</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">P(no shared birthday)</span>
+                                <span class="detail-value mono" id="no-match-value">49.3%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chart -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title">The Probability Curve</h2>
+                <p class="section-text">The curve rises steeply and reaches near-certainty well before 100 people. Drag the slider above — the vertical marker follows.</p>
+                <div class="chart-wrap">
+                    <canvas id="probability-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Formula -->
+        <section class="section section-alt">
+            <div class="container">
+                <h2 class="section-title">The Mathematics</h2>
+                <p class="section-text">
+                    We compute the probability that <em>no one</em> shares a birthday, then subtract from 1.
+                    Each new person must avoid all birthdays already taken:
+                </p>
+                <div class="formula-box">
+                    <p class="formula-line">
+                        <span class="formula-label">P(no match) =</span>
+                        <span class="mono">365/365 × 364/365 × 363/365 × … × (365 − n + 1)/365</span>
+                    </p>
+                    <div class="formula-divider"></div>
+                    <p class="formula-line formula-main">
+                        <span class="formula-label">P(at least one match) =</span>
+                        <span class="mono">1 − P(no match)</span>
+                    </p>
+                </div>
+                <p class="section-text">
+                    The k-th person has a <span class="mono">(365 − k + 1) / 365</span> chance of not matching anyone
+                    already in the room. Multiplying these together for k = 1 to n gives P(no match).
+                    For n = 23, this product drops just below 0.5.
+                </p>
+            </div>
+        </section>
+
+        <!-- Milestones -->
+        <section class="section">
+            <div class="container">
+                <h2 class="section-title">Key Thresholds</h2>
+                <div class="milestones">
+                    <div class="milestone">
+                        <span class="milestone-n">10</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:11.7%; background:#60a5fa"></div></div>
+                        <span class="milestone-prob" style="color:#60a5fa">11.7%</span>
+                    </div>
+                    <div class="milestone">
+                        <span class="milestone-n">20</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:41.1%; background:#a78bfa"></div></div>
+                        <span class="milestone-prob" style="color:#a78bfa">41.1%</span>
+                    </div>
+                    <div class="milestone milestone-highlight">
+                        <span class="milestone-n">23</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:50.7%; background:#f59e0b"></div></div>
+                        <span class="milestone-prob" style="color:#f59e0b">50.7% — tipping point</span>
+                    </div>
+                    <div class="milestone">
+                        <span class="milestone-n">40</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:89.1%; background:#f97316"></div></div>
+                        <span class="milestone-prob" style="color:#f97316">89.1%</span>
+                    </div>
+                    <div class="milestone">
+                        <span class="milestone-n">57</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:99%; background:#ef4444"></div></div>
+                        <span class="milestone-prob" style="color:#ef4444">99.0%</span>
+                    </div>
+                    <div class="milestone">
+                        <span class="milestone-n">70</span>
+                        <div class="milestone-bar-wrap"><div class="milestone-bar" style="width:99.9%; background:#dc2626"></div></div>
+                        <span class="milestone-prob" style="color:#dc2626">99.9%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Real World -->
+        <section class="section section-alt">
+            <div class="container">
+                <h2 class="section-title">Why It Matters</h2>
+                <div class="applications">
+                    <div class="app-card">
+                        <h3 class="app-title">Cryptographic Hash Collisions</h3>
+                        <p class="app-text">
+                            A <strong>birthday attack</strong> exploits this principle to find collisions in hash functions.
+                            A hash with <em>n</em> bits has 2<sup>n</sup> possible outputs, but you only need roughly
+                            <strong>2<sup>n/2</sup></strong> inputs to reach a 50% chance of collision.
+                            This is why SHA-256 (256-bit) provides only 128-bit collision resistance.
+                        </p>
+                    </div>
+                    <div class="app-card">
+                        <h3 class="app-title">Passphrase &amp; Password Security</h3>
+                        <p class="app-text">
+                            When generating passphrases from large wordlists, the birthday problem determines
+                            how many can be safely issued before two users share one. A BIP39 12-word phrase
+                            from a 2048-word list gives ~2<sup>132</sup> possibilities — requiring ~2<sup>66</sup>
+                            generations before expecting a collision. Safe at any realistic scale.
+                        </p>
+                    </div>
+                    <div class="app-card">
+                        <h3 class="app-title">Random ID Collisions</h3>
+                        <p class="app-text">
+                            UUID v4 uses 122 random bits, giving ~5.3 × 10<sup>36</sup> possibilities.
+                            You need to generate about <strong>2.7 × 10<sup>18</sup> UUIDs</strong> before
+                            reaching a 50% collision probability — entirely safe for any real-world application.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Inspired by <a href="https://blog.anyvoid.dev/web3/2025/01/16/the-ultimate-guide-to-bip39-passphrases.html" target="_blank" rel="noopener noreferrer">The Ultimate Guide to BIP39 Passphrases</a></p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
